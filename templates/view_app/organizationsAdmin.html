@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Tashkilot Admin{% endblock %}
+{% block content %}
+    <div class="container">
+        <ul class="home_items">
+            <li class="home_item admin_item"><a href="{% url 'app:department' %}">Bo'lim</a></li>
+            <li class="home_item admin_item"><a href="{% url 'app:person' %}">Xodim</a></li>
+            <li class="home_item admin_item"><a href="{% url 'app:survey' %}">So'rovnoma</a></li>
+            <li class="home_item admin_item"><a href="{% url 'app:question' %}">Savol</a></li>
+            <li class="home_item admin_item"><a href="{% url 'app:answer' %}">Javob</a></li>
+            <li class="home_item admin_item"><a href="{% url 'app:questionInSurvey' %}">So'rovnomaga savollarni qo'shish</a></li>
+        </ul>
+    </div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<div class="container">
+  <ul class="h_items">
+    <li class="h_item item_h"><a href="{% url 'app:region' %}">Viloyat</a></li>
+    <li class="h_item item_h"><a href="{% url 'app:district' %}">Tuman</a></li>
+    <li class="h_item item_h"><a href="{% url 'app:organization' %}">Tashkilot</a></li>
+    <li class="h_item item_h"><a href="{% url 'accounts:register' %}">+Add User</a></li>
+    <li class="h_item item_h"><a href="{% url 'app:surveyParticipant' %}">SurveyParticipant</a></li>
+    <li class="h_item item_h"><a href="{% url 'app:participantResponse' %}">ParticipantResponse</a></li>
+  </ul>
+</div>
+{% endblock %}

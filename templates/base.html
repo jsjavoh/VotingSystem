@@ -1,0 +1,166 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/base.css' %}">
+</head>
+<body>
+
+    <!-- CHAP SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h2 class="sidebar-logo" id="sidebarLogo">Admin</h2>
+            <i class="fa-solid fa-user sidebar-icon" id="sidebarIcon"></i>
+        </div>
+
+        <nav class="sidebar-nav">
+            <ul class="sidebar-list">
+                <li class="sidebar-item">
+                    <a href="#" class="sidebar-link active">
+                        <span class="icon"><i class="fa-solid fa-house"></i></span>
+                        <span class="text">Bosh sahifa</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="#" class="sidebar-link">
+                        <span class="icon"><i class="fa-solid fa-building"></i></span>
+                        <span class="text">Tashkilotlar</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="#" class="sidebar-link">
+                        <span class="icon"><i class="fa-solid fa-users"></i></span>
+                        <span class="text">Xodimlar</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="#" class="sidebar-link">
+                        <span class="icon"><i class="fa-solid fa-list-check"></i></span>
+                        <span class="text">So‘rovnomalar</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="#" class="sidebar-link logout">
+                        <span class="icon"><i class="fa-solid fa-right-from-bracket"></i></span>
+                        <span class="text">Chiqish</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </aside>
+
+    <!-- ASOSIY SECTION -->
+    <section class="main-section" id="main">
+        <header class="main-header">
+            <button id="menuToggle" class="menu-btn"><i class="fa-solid fa-bars"></i></button>
+            <h1>Dashboard</h1>
+        </header>
+
+        <div class="content">
+            {% block content %}
+
+            {% endblock %}
+        </div>
+    </section>
+
+    <script>
+        const sidebar = document.getElementById('sidebar');
+        const main = document.getElementById('main');
+        const toggle = document.getElementById('menuToggle');
+        const logoText = document.getElementById('sidebarLogo');
+        const logoIcon = document.getElementById('sidebarIcon');
+
+        toggle.addEventListener('click', () => {
+            sidebar.classList.toggle('collapsed');
+            main.classList.toggle('expanded');
+
+            // Admin yozuvini icon bilan almashtirish
+            if (sidebar.classList.contains('collapsed')) {
+                logoText.style.display = 'none';
+                logoIcon.style.display = 'block';
+            } else {
+                logoText.style.display = 'block';
+                logoIcon.style.display = 'none';
+            }
+        });
+
+        // Dastlab iconni yashirish
+        logoIcon.style.display = 'none';
+    </script>
+</body>
+</html>
+
+
+
+
+
+
+
+{#{% load static %}#}
+{#<!DOCTYPE html>#}
+{#<html lang="en">#}
+{#<head>#}
+{#    <meta charset="UTF-8">#}
+{#    <title>{% block title %}BASE{% endblock %}</title>#}
+{#    <meta name="viewport" content="width=device-width, initial-scale=1">#}
+{##}
+{#    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">#}
+{#    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">#}
+{#    <link rel="stylesheet" href="{% static 'css/base.css' %}">#}
+{#</head>#}
+{#<body class="monospace">#}
+{#<header>#}
+{#    <nav class="nav">#}
+{#        <div class="nav-items">#}
+{#            <div class="nav-item">#}
+{#                <a href="#offcanvasWithBothOptions"#}
+{#                   data-bs-toggle="offcanvas"#}
+{#                   role="button"#}
+{#                   class="text-secondary fs-3 text-decoration-none">#}
+{#                   <i class="fa-solid fa-bars"></i>#}
+{#                </a>#}
+{#                <div class="offcanvas offcanvas-start bg-dark text-white"#}
+{#                     data-bs-scroll="true"#}
+{#                     tabindex="-1"#}
+{#                     id="offcanvasWithBothOptions"#}
+{#                     aria-labelledby="offcanvasWithBothOptionsLabel">#}
+{#                    <div class="offcanvas-header">#}
+{#                        <h5 class="offcanvas-title" id="offcanvasWithBothOptionsLabel"><a href="{% url 'app:home' %}" class="fs-4 link-light " id="link_chiziq">Tizim administratori</a></h5>#}
+{#                        <button type="button" class="btn-close bg-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>#}
+{#                    </div>#}
+{#                    <div class="offcanvas-body">#}
+{#                        <div><a href="{% url 'accounts:logout' %}" class="btn-logout">Chiqish</a></div>#}
+{#                        <div>#}
+{#                                <a href="{% url 'accounts:login' %}" class="btn-login">Kirish</a>#}
+{#                        </div>#}
+{#                        <div><a href="{% url 'organizationAdmin' %}">Tashkilot administratori</a></div>#}
+{#                        <div><a href="{% url 'app:district' %}">Tuman</a></div>#}
+{#                        <div><a href="{% url 'app:organization' %}">Tashkilot</a></div>#}
+{##}
+{##}
+{#                        <div><a href="{% url 'app:department' %}">Bo'lim</a></div>#}
+{#                        <div><a href="{% url 'app:person' %}">Xodim</a></div>#}
+{#                        <div><a href="{% url 'app:question' %}">Question</a></div>#}
+{#                        <div><a href="{% url 'app:answer' %}">Answer</a></div>#}
+{#                        <div><a href="{% url 'app:survey' %}">Survey</a></div>#}
+{#                        <div><a href="{% url 'app:questionInSurvey' %}">questionInSurvey</a></div>#}
+{#                        <div><a href="{% url 'app:surveyParticipant' %}">SurveyParticipant</a></div>#}
+{#                        <div><a href="{% url 'app:participantResponse' %}">ParticipantResponse</a></div>#}
+{#                    </div>#}
+{#                </div>#}
+{#            </div>#}
+{#            <div class="nav-item">#}
+{#                <div class="brand">Web Voting System</div>#}
+{#            </div>#}
+{#        </div>#}
+{#    </nav>#}
+{#</header>#}
+{#{% block content%}#}
+{#{% endblock %}#}
+{#<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>#}
+{#</body>#}
+{#</html>#}
