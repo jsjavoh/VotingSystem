@@ -1,13 +1,5 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.views import View
-from app.models import Survey, Question, QuestionInSurvey, Answer, Organizations, Departments, Persons, \
-    SurveyParticipant, ParticipantResponse
-from django.db import transaction
-from django.utils import timezone
-from django.contrib import messages
-
-from django.shortcuts import render, get_object_or_404, redirect
-from django.views import View
 from django.db import transaction
 from django.contrib import messages
 from django.utils import timezone
