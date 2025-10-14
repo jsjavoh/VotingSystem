@@ -7,26 +7,24 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <title>{{ organization.name }} — So‘rovnoma</title>
-
-    <!-- Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css"
-          rel="stylesheet"
-          integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC"
-          crossorigin="anonymous">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'css/vote.css' %}">
   </head>
-
   <body class="monospace">
     <div class="container">
-      <h2 class="mb-4 text-center fw-bold">{{ organization.name }} — So‘rovnoma</h2>
+      <h2 class="mb-4 text-center fw-bold pt-5">{{ organization.name }} — So‘rovnoma</h2>
+
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
 
       <form method="post">
         {% csrf_token %}
-
         {% for survey in surveys %}
           <input type="hidden" name="survey_id" value="{{ survey.id }}">
 
-          <!-- 🔹 So‘rovnoma haqida ma’lumot -->
           <div class="card mb-4 shadow-sm">
             <div class="card-body">
               <h4 class="fw-bold mb-2">{{ survey.survey_name }}</h4>
@@ -34,31 +32,23 @@
             </div>
           </div>
 
-          <!-- 🔹 Bo‘lim va xodim tanlash -->
+          <!-- Bo‘lim va xodim -->
           <div class="card mb-4 shadow-sm">
             <div class="card-body">
               <div class="mb-3">
-                <label for="department" class="form-label fw-bold">Bo‘limni tanlang:</label>
-                <select id="department" name="department_id" class="form-select" required>
-                  <option value="">-- Bo‘lim tanlang --</option>
-                  {% for dep in departments %}
-                    <option value="{{ dep.id }}">{{ dep.name }}</option>
-                  {% empty %}
-                    <option value="">Bo‘limlar topilmadi</option>
-                  {% endfor %}
-                </select>
+                {{ form.department_id.label_tag }}
+                {{ form.department_id|add_class:"form-select" }}
+                {{ form.department_id.errors }}
               </div>
-
               <div class="mb-3">
-                <label for="person" class="form-label fw-bold">Xizmat ko‘rsatgan xodimni tanlang:</label>
-                <select id="person" name="person_id" class="form-select" required>
-                  <option value="">-- Avval bo‘lim tanlang --</option>
-                </select>
+                {{ form.person_id.label_tag }}
+                {{ form.person_id|add_class:"form-select" }}
+                {{ form.person_id.errors }}
               </div>
             </div>
           </div>
 
-          <!-- 🔹 Savollar -->
+          <!-- Savollar -->
           {% for qs in questions_in_surveys %}
             {% if qs.survey.id == survey.id %}
               <div class="card mb-4 shadow-sm">
@@ -66,39 +56,28 @@
                   <label class="form-label fw-bold">{{ qs.question.question_text }}</label>
                   {% with question_answers=answers_by_question|get_item:qs.question.id %}
                     {% if qs.question.question_type == 1 %}
-                      <!-- Radio -->
                       {% for answer in question_answers %}
                         <div class="form-check m-2">
-                          <input class="form-check-input" type="radio"
+                          <input type="radio" class="form-check-input"
                                  name="question_{{ qs.question.id }}"
                                  id="answer_{{ answer.id }}"
                                  value="{{ answer.id }}" required>
-                          <label class="form-check-label" for="answer_{{ answer.id }}">
-                            {{ answer.answer_text }}
-                          </label>
+                          <label for="answer_{{ answer.id }}" class="form-check-label">{{ answer.answer_text }}</label>
                         </div>
                       {% endfor %}
-
                     {% elif qs.question.question_type == 2 %}
-                      <!-- Checkbox -->
                       {% for answer in question_answers %}
                         <div class="form-check m-2">
-                          <input class="form-check-input" type="checkbox"
+                          <input type="checkbox" class="form-check-input"
                                  name="question_{{ qs.question.id }}"
                                  id="answer_{{ answer.id }}"
                                  value="{{ answer.id }}">
-                          <label class="form-check-label" for="answer_{{ answer.id }}">
-                            {{ answer.answer_text }}
-                          </label>
+                          <label for="answer_{{ answer.id }}" class="form-check-label">{{ answer.answer_text }}</label>
                         </div>
                       {% endfor %}
-
                     {% elif qs.question.question_type == 3 %}
-                      <!-- Matnli javob -->
-                      <textarea name="question_{{ qs.question.id }}"
-                                class="form-control mt-2"
-                                rows="3"
-                                placeholder="Javobingizni yozing..."></textarea>
+                      <textarea name="question_{{ qs.question.id }}" class="form-control mt-2"
+                                rows="3" placeholder="Javobingizni yozing..."></textarea>
                     {% endif %}
                   {% endwith %}
                 </div>
@@ -109,46 +88,51 @@
           <p class="text-center text-muted">Hozircha so‘rovnoma mavjud emas.</p>
         {% endfor %}
 
-        <!-- 🔹 Ishtirokchi ma’lumotlari -->
+        <!-- Ishtirokchi ma’lumotlari -->
         <div class="card mb-4 shadow-sm">
           <div class="card-body">
-            <h5 class="mb-3 fw-bold">Ishtirokchi ma’lumotlari</h5>
+            <h5 class="fw-bold mb-3">Ishtirokchi ma’lumotlari</h5>
             <div class="row g-3">
-              <div class="col-md-4">
-                <label class="form-label">F.I.SH</label>
-                <input type="text" name="fullname" class="form-control">
-              </div>
-              <div class="col-md-4">
-                <label class="form-label">Telefon raqam</label>
-                <input type="text" name="phone" class="form-control">
-              </div>
-              <div class="col-md-4">
-                <label class="form-label">Email</label>
-                <input type="email" name="email" class="form-control">
+              <div class="col-md-4">{{ form.fullname.label_tag }}{{ form.fullname }}</div>
+              <div class="col-md-4">{{ form.phone.label_tag }}{{ form.phone }}</div>
+              <div class="col-md-4">{{ form.email.label_tag }}{{ form.email }}</div>
+            </div>
+
+          </div>
+        </div>
+        <div class="card mb-4 shadow-sm">
+          <div class="card-body">
+            <div class="row g-3">
+              <div class="col-12">
+                <label class="form-label fw-bold h5" for="{{ form.captcha.id_for_label }}">
+                  CAPTCHA ni kiriting (tasvirdagi harflarni yozing):
+                </label>
+                <div class="d-flex align-items-center gap-2 h2 div-captcha">
+                  {{ form.captcha.image }}  <!-- CAPTCHA rasm -->
+                  {{ form.captcha }}        <!-- Input + hidden -->
+                </div>
+                {% if form.captcha.errors %}
+                  <div class="text-danger">{{ form.captcha.errors }}</div>
+                {% endif %}
               </div>
             </div>
           </div>
         </div>
 
-        <!-- 🔹 Yuborish tugmasi -->
-        <div class="text-center mb-4">
-            <div class="d-grid gap-2">
-                <button type="submit" class="btn btn-outline-success btn-md px-5">Yuborish</button>
-            </div>
+        <div class="d-grid gap-2">
+          <button type="submit" class="btn btn-success px-5">Yuborish</button>
         </div>
       </form>
     </div>
 
-    <!-- 🔹 Xodimlarni AJAX orqali yuklash -->
     <script>
       document.addEventListener("DOMContentLoaded", function () {
-        const depSelect = document.getElementById("department");
-        const personSelect = document.getElementById("person");
+        const depSelect = document.getElementById("id_department_id");
+        const personSelect = document.getElementById("id_person_id");
 
         depSelect.addEventListener("change", function () {
           const departmentId = this.value;
           personSelect.innerHTML = '<option>Yuklanmoqda...</option>';
-
           if (!departmentId) {
             personSelect.innerHTML = '<option value="">-- Avval bo‘lim tanlang --</option>';
             return;
@@ -175,181 +159,5 @@
         });
       });
     </script>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"
-            integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM"
-            crossorigin="anonymous"></script>
   </body>
 </html>
-
-
-
-
-{#{% load static %}#}
-{#{% load custom_tags %}#}
-{#<!doctype html>#}
-{#<html lang="en">#}
-{#  <head>#}
-{#    <!-- Required meta tags -->#}
-{#    <meta charset="utf-8">#}
-{#    <meta name="viewport" content="width=device-width, initial-scale=1">#}
-{#    #}
-{#    <!-- Bootstrap CSS -->#}
-{#    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">#}
-{#      <link rel="stylesheet" href="{% static 'css/vote.css' %}">#}
-{#      <title>{{ organization.name }} — So‘rovnoma</title>#}
-{#  </head>#}
-{#  <body class="monospace pb-5">#}
-{#    <div class="container mt-5">#}
-{#      <h2 class="mb-4 text-center"><b>{{ organization.name }} — So‘rovnoma</b></h2>#}
-{#      <form method="post">#}
-{#        {% csrf_token %}#}
-{#        {% for survey in surveys %}#}
-{#          <input type="hidden" name="survey_id" value="{{ survey.id }}">#}
-{#          <div class="card mb-4 shadow-sm">#}
-{#            <div class="card-body">#}
-{#              <h4 class="mb-3"><b>{{ survey.survey_name }}</b></h4>#}
-{#              <h6 class="mb-3"><i>{{ survey.description }}</i></h6>#}
-{#            </div>#}
-{#          </div>#}
-{#            <!-- 🔹 Bo‘lim tanlash -->#}
-{#            <div class="card mb-4 shadow-sm">#}
-{#                <div class="card-body">#}
-{#                  <div class="mb-3">#}
-{#                    <label for="department" class="form-label"><b>Bo‘limni tanlang:</b></label>#}
-{#                    <select id="department" name="department_id" class="form-select" required>#}
-{#                      <option value="">-- Bo‘lim tanlang --</option>#}
-{#                      {% for dep in departments %}#}
-{#                        <option value="{{ dep.id }}">{{ dep.name }}</option>#}
-{#                      {% empty %}#}
-{#                        <option value="">Bo‘limlar topilmadi</option>#}
-{#                      {% endfor %}#}
-{#                    </select>#}
-{#                  </div>#}
-{#                  <!-- 🔹 Xodim tanlash -->#}
-{#                  <div class="mb-3">#}
-{#                    <label for="person" class="form-label"><b>Xizmat ko‘rsatgan xodimni tanlang:</b></label>#}
-{#                    <select id="person" name="person_id" class="form-select" required>#}
-{#                      <option value="">-- Avval bo‘lim tanlang --</option>#}
-{#                    </select>#}
-{#                  </div>#}
-{#                </div>#}
-{#            </div>#}
-{#            <!-- 🔹 Savollar ro‘yxati -->#}
-{#            {% for qs in questions_in_surveys %}#}
-{#                {% if qs.survey.id == survey.id %}#}
-{#                  <div class="mb-4">#}
-{#                    <div class="card mb-4 shadow-sm">#}
-{#                        <div class="card-body">#}
-{#                            <label class="form-label fw-bold">{{ qs.question.question_text }}</label>#}
-{#                            {% with question_answers=answers_by_question|get_item:qs.question.id %}#}
-{#                              {% if qs.question.question_type == 1 %}#}
-{#                                <!-- Radio (bitta javob) -->#}
-{#                                {% for answer in question_answers %}#}
-{#                                  <div class="form-check m-2">#}
-{#                                    <input class="form-check-input " type="radio"#}
-{#                                           name="question_{{ qs.question.id }}"#}
-{#                                           id="answer_{{ answer.id }}"#}
-{#                                           value="{{ answer.id }}" required>#}
-{#                                    <label class="form-check-label" for="answer_{{ answer.id }}">{{ answer.answer_text }}</label>#}
-{#                                  </div>#}
-{#                                {% endfor %}#}
-{#                              {% elif qs.question.question_type == 2 %}#}
-{#                                <!-- Checkbox (bir nechta javob) -->#}
-{#                                {% for answer in question_answers %}#}
-{#                                  <div class="form-check m-2">#}
-{#                                    <input class="form-check-input" type="checkbox"#}
-{#                                           name="question_{{ qs.question.id }}"#}
-{#                                           id="answer_{{ answer.id }}"#}
-{#                                           value="{{ answer.id }}">#}
-{#                                    <label class="form-check-label" for="answer_{{ answer.id }}">{{ answer.answer_text }}</label>#}
-{#                                  </div>#}
-{#                                {% endfor %}#}
-{#                              {% elif qs.question.question_type == 3 %}#}
-{#                                <!-- Matnli javob -->#}
-{#                                <textarea name="question_{{ qs.question.id }}"#}
-{#                                          class="form-control mt-2"#}
-{#                                          rows="3"#}
-{#                                          placeholder="Javobingizni yozing..."></textarea>#}
-{#                              {% endif %}#}
-{#                            {% endwith %}#}
-{#                        </div>#}
-{#                    </div>#}
-{#                  </div>#}
-{#                {% endif %}#}
-{#            {% endfor %}#}
-{#            </form>#}
-{#          </div>#}
-{#        {% empty %}#}
-{#            <p class="text-center">Hozircha so‘rovnoma mavjud emas.</p>#}
-{#        {% endfor %}#}
-{#        <!-- 🔹 Ishtirokchi ma’lumotlari -->#}
-{#        <div class="card mb-4 shadow-sm">#}
-{#            <div class="card-body">#}
-    {#        <div class="card p-4 shadow-sm mb-4">#}
-{#              <h5 class="mb-3">Ishtirokchi ma’lumotlari</h5>#}
-{#              <div class="row g-3">#}
-{#                <div class="col-md-4">#}
-{#                  <label class="form-label">F.I.SH</label>#}
-{#                  <input type="text" name="fullname" class="form-control">#}
-{#                </div>#}
-{#                <div class="col-md-4">#}
-{#                  <label class="form-label">Telefon raqam</label>#}
-{#                  <input type="text" name="phone" class="form-control">#}
-{#                </div>#}
-{#                <div class="col-md-4">#}
-{#                  <label class="form-label">Email</label>#}
-{#                  <input type="email" name="email" class="form-control">#}
-{#                </div>#}
-{#              </div>#}
-{#            </div>#}
-{#        </div>#}
-{#        <div class="text-center mb-4">#}
-{#            <div class="d-grid gap-2">#}
-{#                <button type="submit" class="btn btn-outline-success btn-md px-5">Yuborish</button>#}
-{#            </div>#}
-{#        </div>#}
-{#        </div>#}
-{#      </form>#}
-{#    </div>#}
-{#    <div class="container-b"></div>#}
-{#    <!-- 🔹 AJAX orqali xodimlarni yuklash -->#}
-{#    <script>#}
-{#    document.addEventListener("DOMContentLoaded", function () {#}
-{#      const depSelect = document.getElementById("department");#}
-{#      const personSelect = document.getElementById("person");#}
-{##}
-{#      depSelect.addEventListener("change", function () {#}
-{#        const departmentId = this.value;#}
-{#        personSelect.innerHTML = '<option>Yuklanmoqda...</option>';#}
-{##}
-{#        if (!departmentId) {#}
-{#          personSelect.innerHTML = '<option value="">-- Avval bo‘lim tanlang --</option>';#}
-{#          return;#}
-{#        }#}
-{##}
-{#        fetch(`/vote/get-employees/?department_id=${departmentId}`)#}
-{#          .then(res => res.json())#}
-{#          .then(data => {#}
-{#            personSelect.innerHTML = '<option value="">-- Xodimni tanlang --</option>';#}
-{#            if (data.employees && data.employees.length > 0) {#}
-{#              data.employees.forEach(emp => {#}
-{#                const opt = document.createElement("option");#}
-{#                opt.value = emp.id;#}
-{#                opt.textContent = emp.fullname;#}
-{#                personSelect.appendChild(opt);#}
-{#              });#}
-{#            } else {#}
-{#              personSelect.innerHTML = '<option value="">Xodim topilmadi</option>';#}
-{#            }#}
-{#          })#}
-{#          .catch(() => {#}
-{#            personSelect.innerHTML = '<option value="">Xatolik yuz berdi</option>';#}
-{#          });#}
-{#      });#}
-{#    });#}
-{#    </script>#}
-{#    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM" crossorigin="anonymous"></script>#}
-{#  </body>#}
-{#</html>#}
-{##}

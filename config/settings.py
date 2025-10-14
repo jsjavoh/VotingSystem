@@ -16,7 +16,7 @@ SECRET_KEY = config('SECRET_KEY')
 
 DEBUG = config('DEBUG', cast=bool)
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['*']
 
 
 INSTALLED_APPS = [
@@ -32,6 +32,9 @@ INSTALLED_APPS = [
     'accounts',
     'view_app',
     'view_app.templatetags',
+
+#     package
+    'captcha',
 ]
 
 MIDDLEWARE = [
@@ -128,3 +131,14 @@ MEDIA_ROOT = BASE_DIR / 'media'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 AUTH_USER_MODEL = "app.Users"
+
+
+# XSS, Clickjacking, va CSRF hujumlar uchun.
+SECURE_BROWSER_XSS_FILTER = True
+SECURE_CONTENT_TYPE_NOSNIFF = True
+CSRF_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SECURE = True
+X_FRAME_OPTIONS = 'DENY'
+
+
+CAPTCHA_FONT_SIZE = 48

@@ -154,7 +154,7 @@ class Users(AbstractUser):
         super().save(*args, **kwargs)
 
 class Departments(models.Model):
-    # snake_case,
+
     name = models.CharField(max_length=250, verbose_name='Bo\'lim nomi (lotin alifbosida)')
     organization = models.ForeignKey(
         Organizations,
@@ -175,7 +175,7 @@ class Departments(models.Model):
 
 
 class Persons(models.Model):
-    # position qo'shdim (kodda bor edi),
+
     fullname = models.CharField(max_length=250, verbose_name='Xodim F.I.Sh (lotin alifbosida)')
     departmentID = models.ForeignKey("Departments", on_delete=models.CASCADE)
     position = models.CharField(max_length=100, verbose_name='Lavozimi')
@@ -210,13 +210,31 @@ class Question(models.Model):
 
 
 class Answer(models.Model):
-
-    answer_text = models.CharField(max_length=250, verbose_name='Javob matni (lotin alifbosida)')
-    question = models.ForeignKey(Question, on_delete=models.CASCADE, verbose_name='Savol ID raqami')
+    answer_text = models.CharField(
+        max_length=250,
+        verbose_name='Javob matni (lotin alifbosida)',
+        blank=True, null=True
+    )
+    question = models.ForeignKey(
+        'Question',
+        on_delete=models.CASCADE,
+        verbose_name='Savol ID raqami'
+    )
+    text_response = models.TextField(  # 🟢 foydalanuvchi kiritgan matn
+        blank=True,
+        null=True,
+        verbose_name="Foydalanuvchi javobi (matnli)"
+    )
     sort_order = models.IntegerField(default=0, verbose_name='Saralash tartibi')
     status = models.IntegerField(choices=STATUS_CHOICES, default=1, verbose_name='Holati')
     inserted_time = models.DateTimeField(auto_now_add=True, verbose_name="Qo'shilgan vaqti")
-    inserted_user = models.ForeignKey('Users', on_delete=models.SET_NULL, null=True, blank=True, verbose_name='Foydalanuvchi ID raqami')
+    inserted_user = models.ForeignKey(
+        Users,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        verbose_name='Foydalanuvchi ID raqami'
+    )
 
     class Meta:
         db_table = 'answers'
@@ -224,7 +242,7 @@ class Answer(models.Model):
         verbose_name_plural = 'Javoblar'
 
     def __str__(self):
-        return f"{self.answer_text}({self.question.question_text})"
+        return f"{self.answer_text or self.text_response} ({self.question.question_text})"
 
 
 class Survey(models.Model):
@@ -265,15 +283,14 @@ class QuestionInSurvey(models.Model):
 
 
 class SurveyParticipant(models.Model):
-
-    survey = models.ForeignKey(Survey, on_delete=models.CASCADE, verbose_name='So\'rovnoma ID raqami')
-    department = models.ForeignKey(Departments, on_delete=models.CASCADE, verbose_name='Bo\'lim ID raqami')  # 'Department' → 'Departments'
-    person = models.ForeignKey(Persons, on_delete=models.CASCADE, verbose_name='Xodim ID raqami')  # 'Person' → 'Persons'
+    survey = models.ForeignKey('Survey', on_delete=models.CASCADE, verbose_name="So'rovnoma ID raqami")
+    department = models.ForeignKey('Departments', on_delete=models.CASCADE, verbose_name="Bo'lim ID raqami")
+    person = models.ForeignKey('Persons', on_delete=models.CASCADE, verbose_name="Xodim ID raqami")
     fullname = models.CharField(max_length=100, blank=True, verbose_name='F.I.SH')
     phone = models.CharField(max_length=100, blank=True, verbose_name='Telefon')
     email = models.EmailField(max_length=100, blank=True, verbose_name='Email')
-    remote_address = models.GenericIPAddressField(verbose_name='IP manzili')  # CharField o'rniga Generic
-    user_agent = models.CharField(max_length=250, verbose_name='Brauzer ma\'lumotlari')
+    remote_address = models.GenericIPAddressField(verbose_name='IP manzili')
+    user_agent = models.CharField(max_length=250, verbose_name="Brauzer ma'lumotlari")
     inserted_time = models.DateTimeField(auto_now_add=True, verbose_name="Qo'shilgan vaqti")
     inserted_user = models.ForeignKey('Users', on_delete=models.SET_NULL, null=True, blank=True, verbose_name='Foydalanuvchi ID raqami')
 
@@ -281,24 +298,51 @@ class SurveyParticipant(models.Model):
         db_table = 'survey_participants'
         verbose_name = 'Ishtirokchi'
         verbose_name_plural = 'Ishtirokchilar'
-        unique_together = ['survey', 'person']  # Bir so'rovda bitta ishtirokchi
+        unique_together = ['survey', 'person']
 
     def __str__(self):
-        return self.fullname or 'Noma\'lum ishtirokchi'
+        # Agar fullname bo‘sh bo‘lsa, foydali fallback beramiz
+        if self.fullname:
+            return self.fullname
+        elif self.remote_address:
+            return f"Noma'lum ishtirokchi [{self.remote_address}]"
+        elif self.person and self.person.fullname:
+            return f"Auto - {self.person.fullname}"
+        return "Noma'lum ishtirokchi"
+
+    def save(self, *args, **kwargs):
+        # Bo‘sh joylarni to‘ldirib qo‘yish
+        if not self.remote_address:
+            self.remote_address = "0.0.0.0"
+        if not self.user_agent:
+            self.user_agent = "unknown"
+        super().save(*args, **kwargs)
 
 
 class ParticipantResponse(models.Model):
-
     participant = models.ForeignKey(SurveyParticipant, on_delete=models.CASCADE, verbose_name='Ishtirokchi ID raqami')
     question_in_survey = models.ForeignKey(QuestionInSurvey, on_delete=models.CASCADE, verbose_name='So\'rovnomadagi savol ID raqami')
-    selected_answer = models.ForeignKey(Answer, on_delete=models.SET_NULL, null=True, blank=True, verbose_name='Tanlangan javob ID raqami')
+    selected_answer = models.ForeignKey(  # Bitta javob uchun (radio)
+        Answer,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        verbose_name='Tanlangan javob ID raqami',
+        related_name='single_responses'  # Yangi: Alohida related_name qo'shildi
+    )
+    selected_answers = models.ManyToManyField(  # Multiple javoblar uchun (checkbox)
+        Answer,
+        blank=True,
+        verbose_name='Tanlangan javoblar ID raqamlari',
+        related_name='multiple_responses'  # Yangi: Alohida related_name qo'shildi
+    )
     filled_answer = models.CharField(max_length=250, blank=True, verbose_name='To\'ldirilgan javob')
 
     class Meta:
         db_table = 'participant_responses'
         verbose_name = 'Ishtirokchi javobi'
         verbose_name_plural = 'Ishtirokchilar javoblari'
-        unique_together = ['participant', 'question_in_survey']  # Bitta savolga bitta javob
+        unique_together = ['participant', 'question_in_survey']
 
     def __str__(self):
         return f"{self.participant.fullname} - {self.question_in_survey.question.question_text[:50]}"

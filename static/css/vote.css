@@ -8,36 +8,74 @@
     background-color: #1e1e2f;
 }
 /* 🔹 Responsivlik va scroll uchun qo‘shimcha */
-      html, body {
-        min-height: 100%;
-        overflow-x: hidden;
-        overflow-y: auto;
-      }
+html, body {
+min-height: 100%;
+overflow-x: hidden;
+overflow-y: auto;
+}
 
-      body {
-        background-color: #f8f9fa;
-        font-family: monospace;
-      }
+body {
+background-color: #f8f9fa;
+font-family: monospace;
+}
 
-      .container {
-        max-width: 900px;
-        margin: 0 auto;
-        padding: 2rem 1rem 6rem 1rem; /* pastda joy qoldirilgan */
-      }
+.container {
+max-width: 900px;
+margin: 0 auto;
+padding: 2rem 1rem 6rem 1rem; /* pastda joy qoldirilgan */
+}
 
-      .card {
-        border-radius: 12px;
-        word-wrap: break-word;
-      }
+.card {
+border-radius: 12px;
+word-wrap: break-word;
+}
 
-      textarea {
-        resize: vertical;
-      }
+textarea {
+resize: vertical;
+}
 
-      /* 🔹 Tugma markazda va mos */
-      .submit-btn {
-        position: relative;
-        bottom: 0;
-        width: 100%;
-        text-align: center;
-      }
+.div-captcha input {
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    padding: 10px 10px;
+    font-size: 1.5rem;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    box-sizing: border-box;
+    /*max-height: 40px;*/
+    /*width: 200px;*/
+    /*height: 60px;*/
+}
+
+.div-captcha {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap; /* kichik ekranda joy yetmasa pastga tushadi */
+}
+
+/* 📱 Mobil ekranlar uchun */
+@media (max-width: 576px) {
+  .div-captcha {
+    flex-direction: column;  /* vertikal qilib qo'yadi */
+    align-items: flex-start; /* chapga tekislaydi */
+  }
+
+  .div-captcha input {
+    width: 100%; /* input to'liq kenglikni egallasin */
+  }
+
+  .div-captcha img {
+    max-width: 100%; /* rasm ekran bo'yicha moslashsin */
+    height: auto;
+  }
+}
+
+.alert-error {
+  color: #842029;
+  background-color: #f8d7da;
+  border-color: #f5c2c7;
+}
+.alert-error .alert-link {
+  color: #6a1a21;
+}
